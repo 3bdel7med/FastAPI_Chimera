@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "marketplace-frontend",
+    "framework": "Vue 3",
+    "fingerprint": {
+      "router": "Vue Router",
+      "state_management": "Pinia",
+      "http_client": "Axios",
+      "base_api_path": "/api/v1"
+    }
+  },
+  "authentication": {
+    "strategy": "Bearer access token",
+    "refresh_token": true,
+    "roles": ["customer", "vendor", "admin"]
+  },
+  "endpoints": [
+    {
+      "name": "List products",
+      "method": "GET",
+      "path": "/api/v1/products",
+      "auth": false,
+      "query": {"page": "integer", "per_page": "integer", "search": "string"},
+      "response": {"data": "Product[]", "meta": "PaginationMeta"}
+    },
+    {
+      "name": "Create product",
+      "method": "POST",
+      "path": "/api/v1/vendor/products",
+      "auth": true,
+      "roles": ["vendor"],
+      "request": {"name": "string", "price": "number", "description": "string"},
+      "response": {"data": "Product"}
+    }
+  ],
+  "entities": [
+    {"name": "Product", "fields": {"id": "integer", "name": "string", "price": "decimal", "description": "string"}}
+  ],
+  "conventions": {
+    "response_envelope": "{ data, meta?, errors? }",
+    "errors": "RFC 7807 compatible JSON"
+  }
+}
