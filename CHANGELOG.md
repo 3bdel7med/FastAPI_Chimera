@@ -1,3 +1,8 @@
+## 0.6.1 - CLI entry-point hotfix
+
+- Fixed the `fast-chimera` console-script target to resolve `fast_chimera.cli.app:app` directly, avoiding the package/module name collision that caused `TypeError: 'module' object is not callable`.
+- Added a regression test for the Typer application entry point.
+
 # Changelog
 
 ## 0.5.0 — HTTP API

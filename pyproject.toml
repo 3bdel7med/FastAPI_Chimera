@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast-chimera"
-version = "0.6.0"
+version = "0.6.1"
 description = "Phased FastAPI project builder with architecture blueprints, project intelligence, and resumable generation."
 readme = "README.md"
 license = "MIT"
@@ -45,7 +45,7 @@ dev = [
 ]
 
 [project.scripts]
-fast-chimera = "fast_chimera.cli:app"
+fast-chimera = "fast_chimera.cli.app:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
