@@ -172,3 +172,33 @@ def test_resume_integrity_detects_file_left_mid_generation(tmp_path):
     with pytest.raises(StateError, match="resume --force"):
         reconcile_resume_state(tmp_path, state)
     assert reconcile_resume_state(tmp_path, state, force=True) == [relative]
+
+
+def test_blueprint_dependencies_ignore_third_party_imports_but_keep_project_imports():
+    from fast_chimera.planning.blueprint import _project_file_dependencies
+
+    spec = FileSpec(
+        path="app/models/user.py",
+        purpose="User model",
+        depends_on=["sqlalchemy/orm.py", "app/models/base.py"],
+        imports=[
+            ImportContract(module="sqlalchemy.orm", symbols=["Mapped", "mapped_column"]),
+            ImportContract(module="app.models.base", symbols=["Base"]),
+        ],
+    )
+
+    assert _project_file_dependencies(spec, {"app", "tests"}) == [
+        "app/models/base.py",
+    ]
+
+
+def test_blueprint_dependency_filter_does_not_hide_unknown_project_files():
+    from fast_chimera.planning.blueprint import _project_file_dependencies
+
+    spec = FileSpec(
+        path="app/routers/users.py",
+        purpose="Users router",
+        depends_on=["app/services/missing.py", "sqlalchemy/orm.py"],
+    )
+
+    assert _project_file_dependencies(spec, {"app"}) == ["app/services/missing.py"]

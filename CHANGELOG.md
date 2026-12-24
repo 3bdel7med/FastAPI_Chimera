@@ -1,3 +1,9 @@
+## 0.6.2 - Blueprint dependency classification fix
+
+- Fixed blueprint planning so standard-library and third-party imports are not misclassified as generated project files.
+- Preserved validation for missing project-local dependencies and inferred dependencies from project-local imports only.
+- Added regression tests for external imports and missing internal dependencies.
+
 ## 0.6.1 - CLI entry-point hotfix
 
 - Fixed the `fast-chimera` console-script target to resolve `fast_chimera.cli.app:app` directly, avoiding the package/module name collision that caused `TypeError: 'module' object is not callable`.

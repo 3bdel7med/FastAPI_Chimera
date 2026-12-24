@@ -8,7 +8,7 @@ from fast_chimera.core.paths import normalize_relative_path
 from fast_chimera.planning.file_plan import order_by_dependencies
 from fast_chimera.planning.planner import Planner
 from fast_chimera.planning.prompts.phase import PhasePromptInput
-from fast_chimera.planning.schemas import ArchitecturePhase, FeatureCatalog, ProjectBlueprint, Roadmap
+from fast_chimera.planning.schemas import ArchitecturePhase, FeatureCatalog, FileSpec, ProjectBlueprint, Roadmap
 from fast_chimera.state.models import BuildState
 
 
@@ -20,6 +20,27 @@ def _allowed(path: str, folders: tuple[str, ...] | None, protected: frozenset[st
     if normalized in protected:
         return False
     return folders is None or any(normalized == folder or normalized.startswith(folder.rstrip("/") + "/") for folder in folders)
+
+
+def _project_file_dependencies(spec: FileSpec, project_roots: set[str]) -> list[str]:
+    """Return only dependencies that belong to this project's file tree.
+
+    Import contracts also describe third-party and standard-library modules. Those
+    modules must never be converted into generated ``.py`` paths.
+    """
+    explicit = [
+        dependency for dependency in spec.depends_on
+        if dependency.split("/", 1)[0] in project_roots
+    ]
+    inferred = [
+        imported.module.replace(".", "/") + ".py"
+        for imported in spec.imports
+        if imported.module.split(".", 1)[0] in project_roots
+    ]
+    return list(dict.fromkeys(
+        dependency for dependency in [*explicit, *inferred]
+        if dependency != spec.path
+    ))
 
 
 async def create_project_blueprint(
